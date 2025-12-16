@@ -49,6 +49,19 @@ CREATE TABLE IF NOT EXISTS payments (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Tabla de Horarios (Schedules)
+CREATE TABLE IF NOT EXISTS schedules (
+    id SERIAL PRIMARY KEY,
+    member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+    class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+    schedule_date DATE NOT NULL,
+    schedule_time TIME NOT NULL,
+    status VARCHAR(20) DEFAULT 'confirmed' CHECK (status IN ('confirmed', 'cancelled', 'pending')),
+    notes TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(member_id, class_id, schedule_date, schedule_time)
+);
+
 -- Insertar datos de ejemplo para tipos de membresía
 INSERT INTO membership_types (name, price, duration_days, description) VALUES
     ('Mensual', 50.00, 30, 'Membresía mensual estándar'),
@@ -67,5 +80,12 @@ INSERT INTO classes (name, instructor, schedule_time, schedule_days, capacity, d
     ('Yoga Matutino', 'Ana Martínez', '08:00:00', 'Lunes, Miércoles, Viernes', 20, 'Clase de yoga para principiantes'),
     ('CrossFit', 'Pedro Rodríguez', '18:00:00', 'Martes, Jueves, Sábado', 15, 'Entrenamiento de alta intensidad'),
     ('Pilates', 'Laura Sánchez', '10:00:00', 'Lunes, Miércoles, Viernes', 18, 'Clase de pilates para fortalecimiento')
+ON CONFLICT DO NOTHING;
+
+-- Insertar datos de ejemplo para horarios
+INSERT INTO schedules (member_id, class_id, schedule_date, schedule_time, status, notes) VALUES
+    (1, 1, CURRENT_DATE, '08:00:00', 'confirmed', 'Primera clase de yoga'),
+    (2, 2, CURRENT_DATE + INTERVAL '1 day', '18:00:00', 'confirmed', 'Sesión de CrossFit'),
+    (3, 3, CURRENT_DATE + INTERVAL '2 days', '10:00:00', 'pending', 'Introducción a Pilates')
 ON CONFLICT DO NOTHING;
 
